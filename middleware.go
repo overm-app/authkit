@@ -10,8 +10,8 @@ import (
 
 const (
 	AccessCookie = "overm_access_token"
-	CSRFCookie = "overm_csrf_token"
-	CSRFHeader = "X-CSRF-Token"
+	CSRFCookie   = "overm_csrf_token"
+	CSRFHeader   = "X-CSRF-Token"
 )
 
 type TokenValidator interface {
@@ -19,7 +19,7 @@ type TokenValidator interface {
 }
 
 func Auth(v TokenValidator, onError func(*gin.Context, error)) gin.HandlerFunc {
-	fail := func (c *gin.Context, err error) {
+	fail := func(c *gin.Context, err error) {
 		onError(c, err)
 		c.Abort()
 	}
