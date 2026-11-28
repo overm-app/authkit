@@ -1,17 +1,9 @@
 package authkit
 
 import (
-	"crypto/subtle"
-	"net/http"
 	"strings"
 
 	"github.com/gin-gonic/gin"
-)
-
-const (
-	AccessCookie = "overm_access_token"
-	CSRFCookie   = "overm_csrf_token"
-	CSRFHeader   = "X-CSRF-Token"
 )
 
 type TokenValidator interface {
@@ -37,14 +29,15 @@ func Auth(v TokenValidator, onError func(*gin.Context, error)) gin.HandlerFunc {
 			return
 		}
 
-		if viaCookie && isUnsafe(c.Request.Method) && !csrfValid(c) {
-			fail(c, &Error{Code: ErrCSRFInvalid, Message: "Missing or invalid CSRF"})
+		if error := validateCSRF(c, viaCookie); error != nil {
+			fail(c, error)
 			return
 		}
 
 		c.Set("user_id", claims.Subject)
 		c.Set("user_email", claims.Email)
 		c.Set("user_name", claims.Name)
+		c.Set("session_id", claims.SessionID)
 		c.Next()
 	}
 }
@@ -64,18 +57,4 @@ func extractToken(c *gin.Context) (token string, viaCookie bool, err error) {
 	}
 
 	return token, false, nil
-}
-
-func isUnsafe(method string) bool {
-	switch method {
-	case http.MethodGet, http.MethodHead, http.MethodOptions:
-		return false
-	}
-	return true
-}
-
-func csrfValid(c *gin.Context) bool {
-	cookie, err := c.Cookie(CSRFCookie)
-	header := c.GetHeader(CSRFHeader)
-	return err == nil && cookie != "" && header != "" && subtle.ConstantTimeCompare([]byte(cookie), []byte(header)) == 1
 }
