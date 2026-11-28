@@ -14,10 +14,10 @@ func CSRF(onError func(*gin.Context, error)) gin.HandlerFunc {
 	}
 
 	return func(c *gin.Context) {
-		viaCookie := true
+		viaCookie := c.GetHeader("X-Client-Type") == "web"
 
-		if error := validateCSRF(c, viaCookie); error != nil {
-			fail(c, error)
+		if err := validateCSRF(c, viaCookie); err != nil {
+			fail(c, err)
 			return
 		}
 	}
