@@ -10,7 +10,7 @@ type JWTClaims struct {
 	jwt.RegisteredClaims
 	Email string `json:"email"`
 	Name  string `json:"name"`
-	SessionID uuid.UUID `json:"sessionID"`
+	SessionID uuid.UUID `json:"sid"`
 }
 
 const (
