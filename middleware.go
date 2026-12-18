@@ -2,6 +2,7 @@ package authkit
 
 import (
 	"strings"
+	"uuid"
 
 	"github.com/gin-gonic/gin"
 )
@@ -34,16 +35,26 @@ func Auth(v TokenValidator, onError func(*gin.Context, error)) gin.HandlerFunc {
 			return
 		}
 
-		c.Set("user_id", claims.Subject)
-		c.Set("user_email", claims.Email)
-		c.Set("user_name", claims.Name)
-		c.Set("session_id", claims.SessionID)
+		if claims.SessionID == uuid.Nil() {
+			fail(c, &Error{Code: ErrUnauthorized, Message: "Missing authorization parameters"})
+			return
+		}
+		userID, err := uuid.Parse(claims.Subject)
+		if err != nil {
+			fail(c, &Error{Code: ErrUnauthorized, Message: "Invalid or missing user ID in token claims", Err: err})
+			return
+		}
+
+		c.Set(UserIDKey, userID)
+		c.Set(EmailKey, claims.Email)
+		c.Set(NameKey, claims.Name)
+		c.Set(SessionIDKey, claims.SessionID)
 		c.Next()
 	}
 }
 
 func extractToken(c *gin.Context) (token string, viaCookie bool, err error) {
-	if c.GetHeader("X-Client-Type") == "web" {
+	if c.GetHeader(ClientTypeHeader) == "web" {
 		cookie, err := c.Cookie(AccessCookie)
 		if err != nil {
 			return "", true, &Error{Code: ErrUnauthorized, Message: "Missing session cookie", Err: err}
