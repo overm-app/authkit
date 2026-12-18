@@ -19,7 +19,7 @@ const (
 	CSRFHeader       = "X-CSRF-Token"
 	ClientTypeHeader = "X-Client-Type"
 	UserIDKey        = "user_id"
-	SessionIDKey     = "session_id"
+	SessionIDKey     = "sid"
 	EmailKey         = "user_email"
 	NameKey          = "user_name"
 )
