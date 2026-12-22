@@ -53,6 +53,18 @@ func Auth(v TokenValidator, onError func(*gin.Context, error)) gin.HandlerFunc {
 	}
 }
 
+func UserID(c *gin.Context) (uuid.UUID, bool) {
+    id, ok := c.Get(UserIDKey)
+    u, isUUID := id.(uuid.UUID)
+    return u, ok && isUUID
+}
+
+func SessionID(c *gin.Context) (uuid.UUID, bool) {
+    id, ok := c.Get(SessionIDKey)
+    u, isUUID := id.(uuid.UUID)
+    return u, ok && isUUID
+}
+
 func extractToken(c *gin.Context) (token string, viaCookie bool, err error) {
 	if c.GetHeader(ClientTypeHeader) == "web" {
 		cookie, err := c.Cookie(AccessCookie)
